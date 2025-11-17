@@ -1,7 +1,8 @@
-// File: api/gemini.js (FIXED)
+// File: api/gemini.js (FIXED: Menggunakan ESM syntax)
 
-const { GoogleGenAI } = require('@google/genai');
-const cors = require('cors');
+// ⚠️ Perubahan: Menggunakan sintaks 'import'
+import { GoogleGenAI } from '@google/genai';
+import cors from 'cors';
 
 // Inisialisasi Google AI. Kunci diambil dari environment variable Vercel.
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -9,14 +10,13 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 // Middleware CORS
 const corsMiddleware = cors({
   // Ganti '*' dengan domain Laravel Anda ('http://jejakvilla.com')
-  origin: 'http://jejakvilla.com', 
+  origin: 'https://jejakvilla.com', 
   methods: ['POST'],
 });
 
 async function handleRequest(req, res) {
   // Pastikan request adalah POST
   if (req.method !== 'POST') {
-    // Jika diakses via browser (GET), berikan respons yang jelas
     return res.status(405).send('Method Not Allowed. This endpoint only accepts POST requests from your Laravel application.');
   }
 
@@ -43,13 +43,12 @@ async function handleRequest(req, res) {
     res.status(200).json({ reply: response.text });
   } catch (error) {
     console.error('Gemini API Error:', error);
-    // Kirim error spesifik dari Gemini
     res.status(500).json({ error: 'Failed to communicate with Gemini API. Check API Key validity in Vercel logs.', internal_error: error.message });
   }
 }
 
-// 🔑 BARIS KRITIS YANG HARUS ADA: Mengekspor fungsi handler yang dibungkus CORS
-module.exports = (req, res) => {
+// ⚠️ Perubahan: Mengekspor default function untuk Vercel (ESM style)
+export default (req, res) => {
   corsMiddleware(req, res, () => {
     handleRequest(req, res);
   });
